@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<!--
+  文件名称：src/web/static/index.html
+  模块职责：区块链密码学与安全演练可视化控制台 —— 单页应用主骨架（阶段四最小前端展示层原型）
+  来源标注：[AI-Generated]
+  设计依据：docs/技术栈与功能详细规划.md（阶段四 T4.2）与 docs/UI样式与前端原型设计方案.md
+-->
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>区块链密码学与安全演练控制台 · 最小系统原型</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ======================== 顶部导航栏 ======================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <!-- 左侧品牌标识 -->
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="7" width="7" height="10" rx="1.5"></rect>
+            <rect x="14.5" y="7" width="7" height="10" rx="1.5"></rect>
+            <path d="M9.5 12h5"></path>
+            <path d="M12 7V4.5"></path>
+            <path d="M12 19.5V17"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">ChainLab 区块链安全演练台</h1>
+          <span class="brand-sub">选题28 · 展示层原型（Mock 模式）</span>
+        </div>
+      </div>
+
+      <!-- 中部四大核心功能标签页导航 -->
+      <nav class="nav-tabs" role="tablist" aria-label="控制台功能视图">
+        <button class="nav-tab is-active" role="tab" aria-selected="true" data-tab="explorer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>区块浏览器</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="wallet">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5z"></path>
+            <path d="M16 12h5"></path>
+            <circle cx="16.5" cy="12" r="1"></circle>
+          </svg>
+          <span>钱包与挖矿</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="security">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+          <span>攻防演练</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="ai-report">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+          <span>AI 安全评价</span>
+        </button>
+      </nav>
+
+      <!-- 右侧原型模式徽标与主题切换按钮 -->
+      <div class="topbar-actions">
+        <span class="mode-pill" title="当前使用前端模拟数据运行，后端密码学引擎接入后自动切换">
+          <span class="dot"></span>UI 原型模式
+        </span>
+        <button id="theme-toggle-btn" class="btn btn-icon" type="button" title="切换浅色 / 深色主题" aria-label="切换主题">
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" class="is-hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================== 主体容器 ======================== -->
+  <main class="container">
+    <!-- 顶部实时状态指标条（KPI Strip） -->
+    <section class="kpi-strip" aria-label="区块链节点实时指标">
+      <div class="kpi-item">
+        <span class="kpi-label">链高度 (Height)</span>
+        <strong class="kpi-value mono" id="kpi-height">--</strong>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">PoW 难度 (Difficulty)</span>
+        <strong class="kpi-value mono" id="kpi-difficulty">--</strong>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">交易池 (Mempool)</span>
+        <strong class="kpi-value mono" id="kpi-mempool">--</strong>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">活跃钱包 (Wallets)</span>
+        <strong class="kpi-value mono" id="kpi-wallets">--</strong>
+      </div>
+      <div class="kpi-item kpi-item-wide">
+        <span class="kpi-label">最新区块哈希 (Tip Hash)</span>
+        <strong class="kpi-value mono" id="kpi-tip-hash">--</strong>
+      </div>
+      <div class="kpi-item kpi-status">
+        <span class="kpi-label">链完整性状态</span>
+        <span class="status-badge is-valid" id="kpi-integrity">校验中...</span>
+      </div>
+    </section>
+
+    <!-- ======================== 视图 1：区块浏览器 ======================== -->
+    <section id="view-explorer" class="view-panel is-active" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">区块浏览器与 Merkle 存在性证明</h2>
+          <p class="section-desc">横向拓扑展示哈希链链接关系；点击任意区块检视完整区块头、交易体与 SVG 二叉树 SPV 独立验真。</p>
+        </div>
+        <div class="toolbar-actions">
+          <button id="btn-validate-chain" class="btn btn-primary" type="button">一键全链校验</button>
+          <button id="btn-export-json" class="btn btn-secondary" type="button">导出 JSON</button>
+          <button id="btn-reset-chain" class="btn btn-danger-outline" type="button">重置演示链</button>
+        </div>
+      </div>
+
+      <!-- 全链校验反馈横幅（默认折叠，校验或篡改时展示） -->
+      <div id="chain-validation-banner" class="alert-banner is-hidden" role="status"></div>
+
+      <!-- 横向链式卡片轨道 -->
+      <div class="card chain-track-card">
+        <div class="card-header">
+          <span class="card-title">主链拓扑视图（prev_hash → hash）</span>
+          <span class="card-hint">点击区块卡片查看下方详情 · 绿色为有效块 / 红色为篡改或断链告警</span>
+        </div>
+        <div id="chain-track" class="chain-track" aria-label="区块链横向拓扑"></div>
+      </div>
+
+      <!-- 区块详情 + SVG Merkle 树双栏面板 -->
+      <div class="grid-explorer-detail">
+        <!-- 左栏：区块头信息与交易列表 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" id="detail-block-title">区块详情</span>
+            <span id="detail-block-badge" class="status-badge is-valid">有效</span>
+          </div>
+          <div id="block-header-kv" class="kv-grid"></div>
+          <div class="sub-divider">
+            <span class="sub-title">区块交易列表（点击单笔交易高亮 Merkle Proof 路径）</span>
+          </div>
+          <div id="block-tx-list" class="tx-list"></div>
+        </div>
+
+        <!-- 右栏：SVG 可视化 Merkle 树与独立 SPV 验真 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">SVG Merkle 树与 SPV 存在性证明</span>
+            <div class="legend-group">
+              <span class="legend-item"><i class="legend-dot is-target"></i>目标交易</span>
+              <span class="legend-item"><i class="legend-dot is-proof"></i>兄弟证明</span>
+              <span class="legend-item"><i class="legend-dot is-root"></i>Merkle 根</span>
+            </div>
+          </div>
+          <div id="merkle-svg-wrapper" class="merkle-svg-wrapper"></div>
+          <div class="spv-box">
+            <div class="spv-box-top">
+              <div>
+                <div class="spv-title">独立 SPV 轻节点验真</div>
+                <div class="spv-sub" id="spv-target-label">请选择左侧交易以生成 Merkle Proof</div>
+              </div>
+              <div class="spv-actions">
+                <button id="btn-spv-verify" class="btn btn-primary btn-sm" type="button">执行 SPV 验真</button>
+                <button id="btn-spv-tamper" class="btn btn-danger-outline btn-sm" type="button">篡改证明哈希测试</button>
+              </div>
+            </div>
+            <div id="spv-proof-steps" class="proof-chips"></div>
+            <div id="spv-verify-result" class="spv-result is-hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 视图 2：钱包与挖矿 ======================== -->
+    <section id="view-wallet" class="view-panel" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">ECDSA 钱包管理、签名转账与 PoW 挖矿</h2>
+          <p class="section-desc">管理测试账户密钥对与 Nonce 状态，演示交易签发入池及工作量证明挖矿出块流程。</p>
+        </div>
+        <div class="toolbar-actions">
+          <button id="btn-create-wallet" class="btn btn-primary" type="button">+ 创建 ECDSA 钱包</button>
+        </div>
+      </div>
+
+      <!-- 账户卡片网格 -->
+      <div id="wallet-grid" class="wallet-grid"></div>
+
+      <!-- 中区：签名转账（左） + PoW 挖矿控制台（右） -->
+      <div class="grid-wallet-ops">
+        <!-- 签名转账卡片 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">签名交易签发（SECP256k1 · RFC6979 模拟）</span>
+            <span class="card-hint">提交前将校验余额、Nonce 连续性与签名格式</span>
+          </div>
+          <form id="tx-form" class="form-grid">
+            <div class="form-row-2">
+              <label class="field">
+                <span class="field-label">发送方账户 (Sender)</span>
+                <select id="tx-sender" class="input"></select>
+              </label>
+              <label class="field">
+                <span class="field-label">接收方账户 (Recipient)</span>
+                <select id="tx-recipient" class="input"></select>
+              </label>
+            </div>
+            <div class="form-row-2">
+              <label class="field">
+                <span class="field-label">转账金额 (Amount)</span>
+                <input id="tx-amount" class="input mono" type="number" min="0.01" step="0.01" value="12.5" required />
+              </label>
+              <div class="field field-align-end">
+                <button class="btn btn-primary btn-block" type="submit">签名并提交至 Mempool</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- 最近一笔签名回显 -->
+          <div id="tx-signature-preview" class="sig-preview is-hidden"></div>
+        </div>
+
+        <!-- PoW 挖矿控制卡片 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">PoW 工作量证明挖矿控制</span>
+            <label class="switch-inline">
+              <input id="toggle-dynamic-diff" type="checkbox" />
+              <span>动态难度调节</span>
+            </label>
+          </div>
+          <div class="mine-controls">
+            <label class="field">
+              <span class="field-label">出块矿工账户（接收 50.00 COINBASE 奖励）</span>
+              <select id="mine-miner" class="input"></select>
+            </label>
+            <div class="field">
+              <span class="field-label">目标前导零难度（Difficulty = 1 ~ 5）</span>
+              <div id="difficulty-picker" class="segmented-control" role="group" aria-label="PoW 难度选择">
+                <button type="button" class="seg-btn" data-diff="1">d = 1</button>
+                <button type="button" class="seg-btn" data-diff="2">d = 2</button>
+                <button type="button" class="seg-btn is-active" data-diff="3">d = 3</button>
+                <button type="button" class="seg-btn" data-diff="4">d = 4</button>
+                <button type="button" class="seg-btn" data-diff="5">d = 5</button>
+              </div>
+            </div>
+            <button id="btn-mine-block" class="btn btn-primary btn-block" type="button">打包 Mempool 并执行 PoW 挖矿</button>
+          </div>
+
+          <!-- 挖矿实时指标四宫格 -->
+          <div class="mine-metrics">
+            <div class="metric-tile">
+              <span class="metric-label">上次挖矿耗时</span>
+              <strong class="metric-val mono" id="mine-time-ms">-- ms</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">哈希尝试次数</span>
+              <strong class="metric-val mono" id="mine-attempts">--</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">求解 Nonce</span>
+              <strong class="metric-val mono" id="mine-nonce">--</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">新块哈希</span>
+              <strong class="metric-val mono" id="mine-hash">--</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部：Mempool 待打包交易池 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Mempool 待打包交易队列</span>
+          <span class="card-hint" id="mempool-count-hint">0 笔待打包交易</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>TxID（双哈希）</th>
+                <th>发送方 → 接收方</th>
+                <th>金额</th>
+                <th>Nonce</th>
+                <th>ECDSA 签验状态</th>
+                <th>入池时间</th>
+              </tr>
+            </thead>
+            <tbody id="mempool-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 视图 3：攻防演练控制台 ======================== -->
+    <section id="view-security" class="view-panel" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">区块链安全攻击模拟与防御双模式对照</h2>
+          <p class="section-desc">覆盖历史区块篡改、51% 算力攻击、双花攻击与时间戳篡改 4 类核心威胁；同屏对比「防御关闭」与「防御开启」完整执行链。</p>
+        </div>
+        <div class="toolbar-actions">
+          <button id="btn-run-attack" class="btn btn-primary" type="button">一键双模式对照运行</button>
+        </div>
+      </div>
+
+      <!-- 攻击类型选择 + 参数配置条 -->
+      <div class="card attack-control-card">
+        <div class="attack-tabs" id="attack-tabs" role="tablist">
+          <button class="attack-tab is-active" data-attack="tamper" type="button">
+            <span class="attack-code">T3.1</span> 历史区块篡改
+          </button>
+          <button class="attack-tab" data-attack="attack51" type="button">
+            <span class="attack-code">T3.2</span> 51% 算力攻击
+          </button>
+          <button class="attack-tab" data-attack="double_spend" type="button">
+            <span class="attack-code">T3.3</span> 双花攻击
+          </button>
+          <button class="attack-tab" data-attack="timestamp" type="button">
+            <span class="attack-code">T3.4</span> 时间戳篡改攻击
+          </button>
+        </div>
+        <div id="attack-params-bar" class="attack-params-bar"></div>
+      </div>
+
+      <!-- 左右 50/50 对称双栏对照区 -->
+      <div class="compare-grid">
+        <!-- 左栏：防御关闭（攻击成功） -->
+        <div class="card compare-col is-vulnerable">
+          <div class="compare-head">
+            <div>
+              <div class="compare-kicker">对照组 A · 无安全防御</div>
+              <h3 class="compare-title">防御关闭（攻击成功）</h3>
+            </div>
+            <span id="vuln-outcome-badge" class="status-badge is-danger">攻击成功</span>
+          </div>
+          <div id="vuln-metrics" class="compare-metrics"></div>
+          <div id="vuln-visual" class="compare-visual"></div>
+          <div class="timeline-section">
+            <div class="sub-title">分步执行过程日志</div>
+            <ol id="vuln-logs" class="step-timeline"></ol>
+          </div>
+        </div>
+
+        <!-- 右栏：防御开启（防御拦截） -->
+        <div class="card compare-col is-defended">
+          <div class="compare-head">
+            <div>
+              <div class="compare-kicker">对照组 B · 启用密码学与协议防御</div>
+              <h3 class="compare-title">防御开启（防御拦截）</h3>
+            </div>
+            <span id="def-outcome-badge" class="status-badge is-valid">防御拦截</span>
+          </div>
+          <div id="def-metrics" class="compare-metrics"></div>
+          <div id="def-visual" class="compare-visual"></div>
+          <div class="timeline-section">
+            <div class="sub-title">分步执行过程日志</div>
+            <ol id="def-logs" class="step-timeline"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== 视图 4：AI 系统安全评价 ======================== -->
+    <section id="view-ai-report" class="view-panel" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">AI 系统安全评价与人工审计修复对照</h2>
+          <p class="section-desc">面向课程选题核心亮点：系统化呈现密码学攻击面评估、防御覆盖矩阵以及「AI 初版缺陷 → 人工审计修复」完整代码闭环。</p>
+        </div>
+        <div class="toolbar-actions">
+          <span class="status-badge is-valid" id="ai-report-meta">示例安全评价数据 · 原型预演</span>
+        </div>
+      </div>
+
+      <!-- 安全维度评分概览 -->
+      <div id="ai-score-grid" class="score-grid"></div>
+
+      <!-- 核心密码学模块攻击面剖析矩阵 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">核心密码学模块攻击面与防御有效性评估</span>
+          <span class="card-hint">覆盖哈希、签验、Merkle 树、PoW 共识与状态机</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>密码学模块</th>
+                <th>核心算法 / 机制</th>
+                <th>主要潜在攻击面</th>
+                <th>系统已落实防御</th>
+                <th>安全评级</th>
+              </tr>
+            </thead>
+            <tbody id="ai-matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 核心亮点：AI 初版典型缺陷 vs 人工审计修复 Diff 对照 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">AI 初始代码典型缺陷 vs 人工审计修复对照（AUDIT-01 ~ 07）</span>
+          <span class="card-hint">点击任意条目展开左红右绿代码对比片段</span>
+        </div>
+        <div id="ai-audit-list" class="audit-list"></div>
+      </div>
+
+      <!-- 系统局限性与工程改进建议 -->
+      <div id="ai-limitations-grid" class="grid-2-equal"></div>
+    </section>
+  </main>
+
+  <!-- 轻量全局 Toast 提示容器 -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- 按依赖顺序加载原生模块化脚本（无 ESM CORS 限制，支持本地 file:// 与 FastAPI 静态托管双模式） -->
+  <script src="js/api.js"></script>
+  <script src="js/explorer.js"></script>
+  <script src="js/wallet.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/ai_report.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
