@@ -157,7 +157,7 @@
       document.getElementById("btn-create-wallet").addEventListener("click", async () => {
         const w = await ChainLab.api.createWallet();
         await ChainLab.refreshAll();
-        ChainLab.utils.toast(`已创建测试钱包：${w.label}（初始分配 50.00 BC）`, "valid");
+        ChainLab.utils.toast(`已创建 SECP256k1 钱包：${w.label}（可通过转账或挖矿获取余额）`, "valid");
       });
 
       // 提交签名转账至 Mempool
@@ -201,15 +201,26 @@
         ChainLab.utils.toast(ev.target.checked ? "已开启模拟动态难度调节" : "已切换为手动固定难度", "info");
       });
 
-      // 执行 PoW 挖矿
-      document.getElementById("btn-mine-block").addEventListener("click", async () => {
+      // 执行 PoW 挖矿（高难度时提供按钮加载态提示）
+      document.getElementById("btn-mine-block").addEventListener("click", async (ev) => {
+        const btn = ev.currentTarget;
         const minerAddr = document.getElementById("mine-miner").value;
-        const { block, stats } = await ChainLab.api.mineBlock({ miner_address: minerAddr });
-        await ChainLab.refreshAll();
-        ChainLab.utils.toast(
-          `新区块 #${block.header.index} 出块成功！耗时 ${stats.mining_time_ms} ms，尝试 ${stats.hash_attempts} 次`,
-          "valid"
-        );
+        btn.disabled = true;
+        const origText = btn.textContent;
+        btn.textContent = "正在求解 PoW 工作量证明...";
+        try {
+          const { block, stats } = await ChainLab.api.mineBlock({ miner_address: minerAddr });
+          await ChainLab.refreshAll();
+          ChainLab.utils.toast(
+            `新区块 #${block.header.index} 出块成功！耗时 ${stats.mining_time_ms} ms，尝试 ${stats.hash_attempts} 次`,
+            "valid"
+          );
+        } catch (err) {
+          ChainLab.utils.toast(err.message || "PoW 挖矿失败", "danger");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
       });
     },
   };

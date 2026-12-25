@@ -105,12 +105,23 @@
     initThemeToggle();
     initCopyDelegation();
 
+    // 按当前连接模式更新顶栏状态胶囊
+    const modePill = document.getElementById("mode-pill");
+    if (modePill && ChainLab.api.isMockMode()) {
+      modePill.classList.remove("is-live");
+      modePill.innerHTML = `<span class="dot"></span>需启动 FastAPI 服务`;
+    }
+
     ChainLab.explorer.bindEvents();
     ChainLab.walletView.bindEvents();
     ChainLab.securityView.bindEvents();
 
-    await ChainLab.refreshAll();
-    await ChainLab.securityView.render();
-    await ChainLab.aiReportView.render();
+    try {
+      await ChainLab.refreshAll();
+      await ChainLab.securityView.render();
+      await ChainLab.aiReportView.render();
+    } catch (err) {
+      ChainLab.utils.toast(err.message || "后端接口连接失败，请确认已运行 python src/run.py", "danger");
+    }
   });
 })(window);

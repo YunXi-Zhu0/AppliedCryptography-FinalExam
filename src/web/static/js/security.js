@@ -162,7 +162,7 @@
         return `
           <div class="avalanche-row">
             <div class="avalanche-label">区块 #${data.block_index} 交易金额被直接改写（未重算校验哈希）</div>
-            <div class="avalanche-hash">原金额：${data.orig_amount}.00 BC  →  伪造金额：<strong style="color:var(--status-danger)">${data.new_amount}.00 BC</strong></div>
+            <div class="avalanche-hash">原金额：${Number(data.orig_amount).toFixed(2)} BC  →  伪造金额：<strong style="color:var(--status-danger)">${Number(data.new_amount).toFixed(2)} BC</strong></div>
           </div>
           <div class="avalanche-label">账本展示旧哈希（伪装有效，未发现数据失真）：</div>
           <div class="avalanche-hash">${escapeHtml(data.orig_hash)}</div>

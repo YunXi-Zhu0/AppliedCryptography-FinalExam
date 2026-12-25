@@ -1,0 +1,156 @@
+{
+  "meta": "基于最终源码架构、22 项自动化测试全通过与 d=1~5 PoW 实测基准（~112k H/s）生成的系统安全评价",
+  "scores": [
+    {
+      "name": "哈希与链完整性",
+      "score": 97,
+      "grade": "优",
+      "tone": "valid"
+    },
+    {
+      "name": "ECDSA 签验安全",
+      "score": 96,
+      "grade": "优",
+      "tone": "valid"
+    },
+    {
+      "name": "Merkle 存在性证明",
+      "score": 96,
+      "grade": "优",
+      "tone": "valid"
+    },
+    {
+      "name": "交易状态机防双花",
+      "score": 95,
+      "grade": "优",
+      "tone": "valid"
+    },
+    {
+      "name": "PoW 共识与抗攻击",
+      "score": 88,
+      "grade": "良",
+      "tone": "warn"
+    }
+  ],
+  "matrix": [
+    {
+      "module": "crypto/hash_utils.py",
+      "algo": "规范化 JSON + Double SHA-256",
+      "surface": "字典键顺序漂移、长度扩展攻击、PoW 非法字符串绕过、Decimal/float 序列化分歧",
+      "defense": "sort_keys=True 确定性序列化与 Decimal 规整、双 SHA-256、64 位小写十六进制与前导零双重校验",
+      "grade": "高可靠"
+    },
+    {
+      "module": "crypto/wallet.py",
+      "algo": "ECDSA (SECP256k1) + RFC6979 + Low-S",
+      "surface": "随机数 k 复用泄露私钥、签名延展性（High-S）、公钥-地址解绑冒充、地址输入错误",
+      "defense": "RFC6979 确定性签名 + sigencode_string_canonize + 验签侧 Low-S 强检 + 4 位双哈希校验地址强绑定",
+      "grade": "高可靠"
+    },
+    {
+      "module": "crypto/merkle.py",
+      "algo": "域分离 Merkle 二叉树 + 独立 SPV",
+      "surface": "叶子与内部节点哈希混淆引发第二原像攻击、空块/奇数节点越界、畸形 Proof 注入",
+      "defense": "0x00 叶子前缀 / 0x01 内部前缀双哈希域分离，无状态 SPV 路径方向与 64 位十六进制强校验",
+      "grade": "高可靠"
+    },
+    {
+      "module": "core/models.py & blockchain.py",
+      "algo": "Decimal 账户状态机 + Mempool 六重校验",
+      "surface": "未签名字段篡改、历史重放攻击、负金额/NaN/bool 增发、浮点精度误差、同池双花、篡改快照导入",
+      "defense": "全字段规范 signing_payload、Decimal 精确余额、严格递增 Nonce、Pending 余额实时锁定、导入强制全链校验",
+      "grade": "高可靠"
+    },
+    {
+      "module": "security/*.py",
+      "algo": "全链校验 / Checkpoint / 池锁 / MTP 策略",
+      "surface": "历史区块金额篡改、51% 私有分叉重组、同 Nonce 并发双花、极端过去/未来时间戳操纵动态难度",
+      "defense": "八重完整性检验、最小确认深度 + 不可逆检查点、六重入池拦截、MTP (11 块中位数) + +2h 漂移上限",
+      "grade": "教学完备"
+    }
+  ],
+  "audits": [
+    {
+      "id": "AUDIT-01",
+      "module": "core/models.py",
+      "severity": "高危",
+      "title": "交易签名载荷遗漏 nonce、timestamp 与 public_key 字段",
+      "risk": "AI 初版仅对 sender/recipient/amount 计算签名摘要，攻击者可截获历史合法签名无限重放，或在转发阶段替换未受保护的公钥与时间戳字段。",
+      "fix": "重构 Transaction.signing_payload()，强制覆盖 sender、recipient、amount、timestamp、nonce、public_key 六大核心字段并经 canonical_json() 确定性序列化。",
+      "before": "# [AI 初版存在漏洞] 遗漏 nonce、timestamp 与 public_key\ndef signing_payload(self) -> bytes:\n    data = {\n        \"sender\": self.sender,\n        \"recipient\": self.recipient,\n        \"amount\": self.amount,\n    }\n    return json.dumps(data).encode()",
+      "after": "# [Human-Audited & Fixed] 覆盖全部核心字段并确定性序列化\ndef signing_payload(self) -> bytes:\n    payload_obj = {\n        \"sender\": self.sender,\n        \"recipient\": self.recipient,\n        \"amount\": format_amount(self.amount),\n        \"timestamp\": self.timestamp,\n        \"nonce\": self.nonce,\n        \"public_key\": self.public_key,\n    }\n    return canonical_json(payload_obj).encode(\"utf-8\")"
+    },
+    {
+      "id": "AUDIT-02",
+      "module": "crypto/hash_utils.py",
+      "severity": "高危",
+      "title": "区块哈希直接对未排序 JSON 序列化，存在跨环境哈希漂移",
+      "risk": "未固定 sort_keys 与紧凑分隔符，跨模块反序列化或不同字典键插入顺序会导致同一区块头算出截然不同的哈希值，破坏共识一致性。",
+      "fix": "封装 canonical_json() 强制 sort_keys=True、separators=(',', ':') 与 Decimal 规整，统一使用 double_sha256_hex() 抗长度扩展攻击。",
+      "before": "# [AI 初版存在漏洞] 键顺序与空白符未标准化\ndef hash_object(obj: dict) -> str:\n    raw = json.dumps(obj).encode()\n    return hashlib.sha256(raw).hexdigest()",
+      "after": "# [Human-Audited & Fixed] 确定性序列化 + 双 SHA-256\ndef canonical_json(data: Any) -> str:\n    prepared = _normalize_for_json(data)\n    return json.dumps(prepared, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False)\n\ndef double_sha256_hex(data: bytes | str) -> str:\n    return hashlib.sha256(sha256_bytes(data)).hexdigest()"
+    },
+    {
+      "id": "AUDIT-03",
+      "module": "core/models.py",
+      "severity": "高危",
+      "title": "交易金额使用 float 引发精度丢失与负值/NaN/bool 边界漏洞",
+      "risk": "IEEE-754 浮点数存在 0.1 + 0.2 != 0.3 累计账本误差；若仅做 != 0 判断，攻击者可构造负金额、NaN、Infinity 或布尔值绕过余额检查实现凭空增发。",
+      "fix": "编写 parse_amount() 拒绝 bool/NaN/Infinity 与 <=0 数值，全系统账户余额与 Pending 锁定统一采用 Decimal 精确运算。",
+      "before": "# [AI 初版存在漏洞] 浮点计算且缺少 NaN/负值/bool 防护\namount: float\nif tx.amount != 0:\n    balances[tx.recipient] += tx.amount",
+      "after": "# [Human-Audited & Fixed] Decimal 精度校验与严格正数约束\ndef parse_amount(value: Any, allow_zero: bool = False) -> Decimal:\n    if isinstance(value, bool):\n        raise ValueError(\"交易金额不能为布尔值\")\n    dec = value if isinstance(value, Decimal) else Decimal(str(value).strip())\n    if not dec.is_finite() or dec <= Decimal(\"0\"):\n        raise ValueError(\"交易金额必须严格大于 0\")\n    return dec"
+    },
+    {
+      "id": "AUDIT-04",
+      "module": "crypto/hash_utils.py",
+      "severity": "中危",
+      "title": "PoW 难度校验仅检查 startswith，可被伪造字符串绕过",
+      "risk": "仅判断 block_hash.startswith('0' * difficulty) 未限制哈希总长度与十六进制字符集，输入 '0000XYZ' 或带换行空格的伪造串即可通过检验。",
+      "fix": "在 meets_difficulty() 中增加 is_valid_sha256_hex() 强校验，严格限定 64 位小写十六进制字符集且校验难度类型为合法整数。",
+      "before": "# [AI 初版存在漏洞] 未校验 64 位十六进制合法性\ndef meets_difficulty(block_hash: str, difficulty: int) -> bool:\n    return block_hash.startswith(\"0\" * difficulty)",
+      "after": "# [Human-Audited & Fixed] 格式与前导零双重强校验\ndef meets_difficulty(block_hash: str, difficulty: int) -> bool:\n    if not isinstance(difficulty, int) or isinstance(difficulty, bool):\n        return False\n    if not is_valid_sha256_hex(block_hash):\n        return False\n    return block_hash.startswith(\"0\" * difficulty)"
+    },
+    {
+      "id": "AUDIT-05",
+      "module": "crypto/merkle.py",
+      "severity": "中危",
+      "title": "Merkle 树未做叶子与内部节点域分离，存在第二原像攻击隐患",
+      "risk": "叶子交易节点与内部拼接节点共享相同哈希域，理论上攻击者可将 64 字节内部节点原像伪造为交易叶子构造碰撞子树。",
+      "fix": "参照 RFC 6962 域分离规范，叶子节点统一加 0x00 前缀、内部节点统一加 0x01 前缀再计算双 SHA-256，并在 SPV 验真中同步强制执行。",
+      "before": "# [AI 初版存在漏洞] 叶子与内部节点无域分离\ndef hash_node(left: str, right: str) -> str:\n    return sha256_hex(left + right)",
+      "after": "# [Human-Audited & Fixed] 0x00 / 0x01 前缀域分离防第二原像攻击\ndef hash_leaf(tx_hash: str) -> str:\n    return double_sha256_hex(b\"\\x00\" + tx_hash.encode(\"utf-8\"))\n\ndef hash_internal(left_hash: str, right_hash: str) -> str:\n    return double_sha256_hex(b\"\\x01\" + left_hash.encode(\"utf-8\") + right_hash.encode(\"utf-8\"))"
+    },
+    {
+      "id": "AUDIT-06",
+      "module": "crypto/wallet.py",
+      "severity": "高危",
+      "title": "ECDSA 签名采用非确定性随机 k 且未执行 Low-S 规范化",
+      "risk": "弱熵源下随机数 k 重复可直接代数反推椭圆曲线私钥（索尼 PS3 经典漏洞）；未限制 s <= N/2 会导致同一交易存在两套合法签名，引发交易 ID 延展性问题。",
+      "fix": "签名侧改用 RFC6979 确定性签名（sign_deterministic）配合 sigencode_string_canonize；验签侧同步校验 1 <= s <= N // 2 与公钥-地址绑定。",
+      "before": "# [AI 初版存在漏洞] 非确定性签名且未限制 Low-S\nsig = sk.sign(payload, hashfunc=hashlib.sha256)",
+      "after": "# [Human-Audited & Fixed] RFC6979 确定性签名 + 验签侧 Low-S 强检\nsig_bytes = sk.sign_deterministic(\n    bytes(payload_bytes),\n    hashfunc=hashlib.sha256,\n    sigencode=sigencode_string_canonize,\n)\n# verify_signature 同步校验 1 <= s_val <= SECP256K1_HALF_ORDER"
+    },
+    {
+      "id": "AUDIT-07",
+      "module": "core/blockchain.py",
+      "severity": "中危",
+      "title": "区块接收未校验时间戳合法性，易遭难度操纵与时间倒流攻击",
+      "risk": "恶意矿工可随意构造极端过去时间戳拉大平均出块间隔以压低动态难度，或构造极端未来时间戳破坏全网时间单调性。",
+      "fix": "引入比特币 BIP-113 同款中位时间过去值（MTP，取前 11 块时间戳中位数）作为严格下限，并设置 +7200 秒（+2 小时）最大未来漂移上限。",
+      "before": "# [AI 初版存在漏洞] 直接信任矿工上报的时间戳\ndef mine_block(self, miner_address, timestamp=None):\n    block_ts = timestamp or int(time.time())\n    self.chain.append(new_block)",
+      "after": "# [Human-Audited & Fixed] MTP 下限 + 最大未来漂移双重时间窗校验\nmtp = self.get_median_time_past(ref_blocks)\nif block_timestamp <= mtp:\n    return False, f\"区块时间戳 ({block_timestamp}) 不大于 MTP ({mtp})\"\nif block_timestamp > now_ts + MAX_FUTURE_DRIFT:\n    return False, \"区块时间戳超出 +2 小时最大未来漂移上限\""
+    }
+  ],
+  "limitations": [
+    "当前系统为单进程内存状态机 + JSON 快照持久化教学架构，尚未实现真实 P2P Gossip 广播、多节点异步共识与女巫攻击（Sybil Attack）网络层防护。",
+    "为保障交互控制台与答辩现场秒级出块，PoW 前导零难度限定在 d = 1 ~ 5（理论期望 16 ~ 1,048,576 次双哈希），远低于生产级主网全网算力安全边际。",
+    "演示账户私钥保留在服务端内存中以支持 Web 端一键签名转账与脱敏显隐教学；生产级钱包严禁服务端托管明文私钥，须由客户端离线签名或 HSM 隔离保护。",
+    "账户模型当前未构建 Merkle Patricia Trie（MPT）状态树，SPV 轻节点可独立验证交易存在性，但尚无法独立证明特定高度的账户实时余额。"
+  ],
+  "recommendations": [
+    "引入基于 WebSocket / libp2p 的多节点分布式网络模拟层，结合消息传播延迟真实复现孤块（Orphan Block）竞争与自私挖矿（Selfish Mining）。",
+    "引入 BIP-39 助记词、BIP-32 分层确定性钱包与客户端 WebCrypto / 硬件签名机制，实现“私钥不出本地”的零信任密钥管理架构。",
+    "将内存持久化升级为 LevelDB / RocksDB 键值存储并引入状态根（State Root）与收据根（Receipt Root），完善轻节点全维度密码学验证能力。",
+    "在工程 CI 流水线中接入 Bandit 静态安全审计、Hypothesis 密码学属性模糊测试及持续覆盖率门禁，将人工安全审计规范固化为自动化流程。"
+  ]
+}

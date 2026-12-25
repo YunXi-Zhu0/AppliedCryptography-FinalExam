@@ -1,0 +1,66 @@
+{
+  "generated_at": 1798225653,
+  "algorithm": "Double SHA-256 (BlockHeader canonical JSON)",
+  "results": [
+    {
+      "difficulty": 1,
+      "rounds": 20,
+      "avg_time_ms": 0.174,
+      "median_time_ms": 0.168,
+      "min_time_ms": 0.019,
+      "max_time_ms": 0.4,
+      "avg_attempts": 17.7,
+      "theoretical_attempts": 16,
+      "deviation_pct": 10.62,
+      "hashrate_hps": 101740.7
+    },
+    {
+      "difficulty": 2,
+      "rounds": 20,
+      "avg_time_ms": 1.985,
+      "median_time_ms": 1.54,
+      "min_time_ms": 0.026,
+      "max_time_ms": 9.976,
+      "avg_attempts": 222.1,
+      "theoretical_attempts": 256,
+      "deviation_pct": -13.24,
+      "hashrate_hps": 111882.1
+    },
+    {
+      "difficulty": 3,
+      "rounds": 20,
+      "avg_time_ms": 42.545,
+      "median_time_ms": 28.622,
+      "min_time_ms": 3.103,
+      "max_time_ms": 237.328,
+      "avg_attempts": 4737,
+      "theoretical_attempts": 4096,
+      "deviation_pct": 15.65,
+      "hashrate_hps": 111341.3
+    },
+    {
+      "difficulty": 4,
+      "rounds": 20,
+      "avg_time_ms": 525.829,
+      "median_time_ms": 358.716,
+      "min_time_ms": 34.051,
+      "max_time_ms": 1432.312,
+      "avg_attempts": 58859.3,
+      "theoretical_attempts": 65536,
+      "deviation_pct": -10.19,
+      "hashrate_hps": 111936.2
+    },
+    {
+      "difficulty": 5,
+      "rounds": 5,
+      "avg_time_ms": 5801.785,
+      "median_time_ms": 5183.872,
+      "min_time_ms": 296.888,
+      "max_time_ms": 13676.613,
+      "avg_attempts": 652189.8,
+      "theoretical_attempts": 1048576,
+      "deviation_pct": -37.8,
+      "hashrate_hps": 112411.9
+    }
+  ]
+}

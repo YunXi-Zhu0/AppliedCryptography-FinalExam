@@ -252,6 +252,16 @@ body {
   background: var(--accent-primary);
 }
 
+.mode-pill.is-live {
+  background: var(--status-valid-bg);
+  border-color: var(--status-valid-border);
+  color: var(--status-valid);
+}
+
+.mode-pill.is-live .dot {
+  background: var(--status-valid);
+}
+
 /* ======================== 4. 容器与顶部实时状态指标条 ======================== */
 .container {
   max-width: 1360px;

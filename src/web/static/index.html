@@ -9,7 +9,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>区块链密码学与安全演练控制台 · 最小系统原型</title>
+  <title>ChainLab 区块链密码学与安全演练控制台</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -29,7 +29,7 @@
         </div>
         <div class="brand-text">
           <h1 class="brand-title">ChainLab 区块链安全演练台</h1>
-          <span class="brand-sub">选题28 · 展示层原型（Mock 模式）</span>
+          <span class="brand-sub" id="brand-subtitle">选题28 · SECP256k1 + Double SHA-256 + PoW 实时引擎</span>
         </div>
       </div>
 
@@ -72,8 +72,8 @@
 
       <!-- 右侧原型模式徽标与主题切换按钮 -->
       <div class="topbar-actions">
-        <span class="mode-pill" title="当前使用前端模拟数据运行，后端密码学引擎接入后自动切换">
-          <span class="dot"></span>UI 原型模式
+        <span id="mode-pill" class="mode-pill is-live" title="已连接 FastAPI 真实密码学与共识引擎">
+          <span class="dot"></span>FastAPI 实时引擎
         </span>
         <button id="theme-toggle-btn" class="btn btn-icon" type="button" title="切换浅色 / 深色主题" aria-label="切换主题">
           <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -135,6 +135,8 @@
         <div class="toolbar-actions">
           <button id="btn-validate-chain" class="btn btn-primary" type="button">一键全链校验</button>
           <button id="btn-export-json" class="btn btn-secondary" type="button">导出 JSON</button>
+          <button id="btn-import-json" class="btn btn-secondary" type="button">导入 JSON</button>
+          <input id="input-import-json" type="file" accept=".json,application/json" class="is-hidden" />
           <button id="btn-reset-chain" class="btn btn-danger-outline" type="button">重置演示链</button>
         </div>
       </div>
@@ -215,7 +217,7 @@
         <!-- 签名转账卡片 -->
         <div class="card">
           <div class="card-header">
-            <span class="card-title">签名交易签发（SECP256k1 · RFC6979 模拟）</span>
+            <span class="card-title">签名交易签发（SECP256k1 · RFC6979 确定性签名）</span>
             <span class="card-hint">提交前将校验余额、Nonce 连续性与签名格式</span>
           </div>
           <form id="tx-form" class="form-grid">
@@ -394,7 +396,7 @@
           <p class="section-desc">面向课程选题核心亮点：系统化呈现密码学攻击面评估、防御覆盖矩阵以及「AI 初版缺陷 → 人工审计修复」完整代码闭环。</p>
         </div>
         <div class="toolbar-actions">
-          <span class="status-badge is-valid" id="ai-report-meta">示例安全评价数据 · 原型预演</span>
+          <span class="status-badge is-valid" id="ai-report-meta">实时读取自后端安全评价定稿</span>
         </div>
       </div>
 

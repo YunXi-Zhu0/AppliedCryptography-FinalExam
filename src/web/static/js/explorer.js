@@ -324,6 +324,31 @@
         ChainLab.utils.toast("已导出当前链 JSON 快照", "valid");
       });
 
+      // 导入并校验全链 JSON 快照（拒绝任何被篡改的非法快照）
+      const importBtn = document.getElementById("btn-import-json");
+      const importInput = document.getElementById("input-import-json");
+      if (importBtn && importInput) {
+        importBtn.addEventListener("click", () => {
+          importInput.value = "";
+          importInput.click();
+        });
+        importInput.addEventListener("change", async (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          try {
+            const text = await file.text();
+            await ChainLab.api.importChainJson(text);
+            explorerState.selectedBlockIndex = 0;
+            explorerState.selectedTxIndex = 0;
+            document.getElementById("chain-validation-banner").classList.add("is-hidden");
+            await ChainLab.refreshAll();
+            ChainLab.utils.toast("链快照通过全链密码学校验并已成功恢复", "valid");
+          } catch (err) {
+            ChainLab.utils.toast(err.message || "快照校验失败，已拒绝导入", "danger");
+          }
+        });
+      }
+
       // 重置演示链
       document.getElementById("btn-reset-chain").addEventListener("click", async () => {
         await ChainLab.api.resetChain();
